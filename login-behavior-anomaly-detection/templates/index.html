@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Secure Login System</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+      .container { max-width: 900px; width: 100%; }
+      .login-card {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        width: 100%;
+        margin-bottom: 20px;
+      }
+      .login-card h2 { text-align: center; color: #333; margin-bottom: 30px; font-size: 28px; }
+      .form-group { margin-bottom: 18px; }
+      label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.95rem; color: #555; }
+      input, select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 0.95rem;
+      }
+      button {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1rem;
+        margin-top: 20px;
+      }
+      #result { margin-top: 20px; padding: 20px; border-radius: 8px; text-align: center; font-weight: 600; display: none; }
+      #result.show { display: block; }
+      .safe { background-color: #d4edda; color: #155724; border: 2px solid #28a745; }
+      .danger { background-color: #f8d7da; color: #721c24; border: 2px solid #dc3545; }
+      #features-box {
+        margin-top: 25px;
+        padding: 20px;
+        background: #f5f7fa;
+        border-radius: 8px;
+        display: none;
+        border-left: 5px solid #667eea;
+      }
+      #features-box.show { display: block; }
+      .feature-item { margin: 12px 0; display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.1); }
+      .feature-label { font-weight: 600; color: #333; }
+      .feature-value { color: #666; }
+      #instructions-box { margin-top: 30px; padding: 25px; background: #e0f7fa; border-radius: 8px; border-left: 5px solid #00bcd4; }
+      .instruction-item { margin: 12px 0; padding: 12px; background: white; border-radius: 6px; }
+      #demo-section { margin-top: 30px; padding: 25px; background: #fff9c4; border-radius: 8px; border-left: 5px solid #fbc02d; }
+      .demo-button { display: inline-block; padding: 11px 16px; margin: 8px 8px 8px 0; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; width: auto; }
+      .demo-normal { background: #4caf50; color: white; }
+      .demo-anomaly { background: #f44336; color: white; }
+      .demo-category { margin-bottom: 15px; }
+      .demo-category strong { display: block; margin-bottom: 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="login-card">
+        <h2>🔐 Secure Login Portal</h2>
+        <div class="form-group">
+          <label>👤 Username</label>
+          <input type="text" id="username" placeholder="Enter your username" />
+        </div>
+        <div class="form-group">
+          <label>🔑 Password</label>
+          <input type="password" id="password" placeholder="Enter your password" />
+        </div>
+        <div class="form-group">
+          <label>📅 Login Date & Time</label>
+          <input type="datetime-local" id="login-datetime" />
+        </div>
+        <div class="form-group">
+          <label>🌍 Location (Simulated)</label>
+          <select id="country">
+            <option value="US">🇺🇸 USA (Normal)</option>
+            <option value="CN">🇨🇳 China (Anomaly)</option>
+            <option value="IN">🇮🇳 India (Unknown)</option>
+            <option value="BR">🇧🇷 Brazil (Suspicious)</option>
+            <option value="RU">🇷🇺 Russia (Suspicious)</option>
+            <option value="KP">🇰🇵 North Korea (High Risk)</option>
+          </select>
+        </div>
+        <button onclick="handleLogin()">🚀 Login</button>
+        <div id="result"></div>
+        <div id="features-box">
+          <h3>📊 Anomaly Detection Analysis</h3>
+          <div class="feature-item"><span class="feature-label">⏰ Hour:</span><span class="feature-value" id="feature-hour">-</span></div>
+          <div class="feature-item"><span class="feature-label">📆 Day of Week:</span><span class="feature-value" id="feature-day">-</span></div>
+          <div class="feature-item"><span class="feature-label">🗺️ Country Code:</span><span class="feature-value" id="feature-country">-</span></div>
+          <div class="feature-item"><span class="feature-label">📱 Device Code:</span><span class="feature-value" id="feature-device">-</span></div>
+          <div class="feature-item"><span class="feature-label">✓ Detection Status:</span><span class="feature-value" id="feature-status">-</span></div>
+        </div>
+      </div>
+
+      <div id="instructions-box">
+        <h3>📖 How Anomaly Detection Works</h3>
+        <div class="instruction-item"><strong>✅ NO ANOMALY (Green):</strong> Shows "SUCCESS: Login Verified" for normal patterns.</div>
+        <div class="instruction-item"><strong>❌ ANOMALY DETECTED (Red):</strong> Shows "BLOCKED: Suspicious Activity Detected!" for unusual patterns.</div>
+      </div>
+
+      <div id="demo-section">
+        <h3>🎯 Demo Examples - Click to Test</h3>
+        <div class="demo-category">
+          <strong>✅ NORMAL LOGIN PATTERNS</strong>
+          <button class="demo-button demo-normal" onclick="loadDemoNormal1()">🟢 USA, 2PM, Thursday</button>
+          <button class="demo-button demo-normal" onclick="loadDemoNormal2()">🟢 USA, 6PM, Friday</button>
+          <button class="demo-button demo-normal" onclick="loadDemoNormal3()">🟢 USA, 10AM, Monday</button>
+        </div>
+        <div class="demo-category">
+          <strong>❌ SUSPICIOUS/ANOMALY PATTERNS</strong>
+          <button class="demo-button demo-anomaly" onclick="loadDemoAnomaly1()">🔴 China, 3AM, Saturday</button>
+          <button class="demo-button demo-anomaly" onclick="loadDemoAnomaly2()">🔴 Brazil, 4AM, Tuesday</button>
+          <button class="demo-button demo-anomaly" onclick="loadDemoAnomaly3()">🔴 Russia, 1AM, Friday</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function loadDemoNormal1() { document.getElementById("username").value = "john_doe"; document.getElementById("country").value = "US"; setDatetime(14, 3); }
+      function loadDemoNormal2() { document.getElementById("username").value = "jane_smith"; document.getElementById("country").value = "US"; setDatetime(18, 4); }
+      function loadDemoNormal3() { document.getElementById("username").value = "mike_johnson"; document.getElementById("country").value = "US"; setDatetime(10, 0); }
+      function loadDemoAnomaly1() { document.getElementById("username").value = "suspicious_user"; document.getElementById("country").value = "CN"; setDatetime(3, 5); }
+      function loadDemoAnomaly2() { document.getElementById("username").value = "unknown_access"; document.getElementById("country").value = "BR"; setDatetime(4, 1); }
+      function loadDemoAnomaly3() { document.getElementById("username").value = "unauth_login"; document.getElementById("country").value = "RU"; setDatetime(1, 4); }
+
+      function setDatetime(hour, day) {
+        const today = new Date();
+        const daysAhead = day - today.getDay();
+        const targetDate = new Date(today);
+        targetDate.setDate(today.getDate() + (daysAhead <= 0 ? daysAhead + 7 : daysAhead));
+        targetDate.setHours(hour, 0, 0);
+        const year = targetDate.getFullYear();
+        const month = String(targetDate.getMonth() + 1).padStart(2, "0");
+        const date = String(targetDate.getDate()).padStart(2, "0");
+        const hours = String(targetDate.getHours()).padStart(2, "0");
+        document.getElementById("login-datetime").value = `${year}-${month}-${date}T${hours}:00`;
+      }
+
+      window.addEventListener("load", function () {
+        const now = new Date();
+        document.getElementById("login-datetime").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}T${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      });
+
+      const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+      async function handleLogin() {
+        const username = document.getElementById("username").value;
+        const country = document.getElementById("country").value;
+        const loginDateTime = document.getElementById("login-datetime").value;
+        const resultDiv = document.getElementById("result");
+        const featuresBox = document.getElementById("features-box");
+
+        if (!username) { alert("Please enter a username"); return; }
+
+        resultDiv.innerText = "Analyzing login pattern...";
+        resultDiv.className = "show";
+        featuresBox.classList.remove("show");
+
+        const loginDate = new Date(loginDateTime);
+        try {
+          const response = await fetch("http://127.0.0.1:5000/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: username,
+              country: country,
+              device: "Chrome",
+              hour: loginDate.getHours(),
+              day: loginDate.getDay(),
+            }),
+          });
+          const data = await response.json();
+
+          if (data.is_anomaly) {
+            resultDiv.innerHTML = "⚠️ BLOCKED: " + data.login_analysis;
+            resultDiv.className = "show danger";
+          } else {
+            resultDiv.innerHTML = "✅ SUCCESS: Login Verified";
+            resultDiv.className = "show safe";
+            setTimeout(() => { window.location.href = "/home"; }, 2000);
+          }
+
+          document.getElementById("feature-hour").innerText = data.features_used[0][0];
+          document.getElementById("feature-day").innerText = dayNames[data.features_used[0][1]] + ` (${data.features_used[0][1]})`;
+          document.getElementById("feature-country").innerText = data.features_used[0][2] + ` (${country})`;
+          document.getElementById("feature-device").innerText = data.features_used[0][3];
+          document.getElementById("feature-status").innerText = data.is_anomaly ? "🔴 ANOMALY DETECTED" : "🟢 NORMAL";
+          featuresBox.classList.add("show");
+        } catch (error) {
+          resultDiv.innerText = "Error connecting to server.";
+          resultDiv.className = "show danger";
+        }
+      }
+    </script>
+  </body>
+</html>
